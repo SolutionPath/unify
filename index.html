@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!-- 
+  ============================================================================
+  PROJECT UNIFY - MASTER TEMPLATE V2.03
+  ============================================================================
+  
+  This template provides a modern, responsive app shell for your projects. It
+  includes a sticky header with desktop and mobile navigation, theme and handedness
+  preferences, loading screen messaging, toast notifications, and a flexible
+  project canvas. Use this file as the starting point for new projects so you
+  can maintain consistent design and behaviour across all of your applications.
+  
+  HOW TO USE:
+  1.  Rename the <title> element and header logo text to your project name.
+  2.  Update the navigation items in the header and mobile menu to reflect your
+      app's pages. The included examples show how to create dropdown menus.
+  3.  Define your pages inside the `Pages` object in the script below. Each key
+      corresponds to a hash (e.g. #home, #about) and returns HTML to be
+      rendered inside the #project-canvas element.
+  4.  Extend or modify the `ProjectLoader.routes` map to map hashes to your
+      rendering functions.
+  5.  Call `renderLoading()` when performing async work to display a spinner
+      and rotating messages. The loader is automatically cleared when you
+      update the canvas.
+  6.  Use `ToastController.show(message, type)` to display transient messages.
+  
+  HAPPY BUILDING!
+-->
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, minimum-scale=1.0, maximum-scale=5.0">
+<title>Project Unify - Master Template V2.03</title>
+<link rel="stylesheet" href="style.css">
+
+  
+</head>
+<body>
+
+    <!-- 
+    ========================================================================
+    ICON SPRITE SHEET
+    Central definitions for all app icons. Hidden from view.
+    ========================================================================
+    -->
+
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+
+
+    <!-- Shell Icons -->
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </symbol>
+    <symbol id="icon-menu-hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+    </symbol>
+    <symbol id="icon-menu-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </symbol>
+
+
+    <!-- Settings Menu Icons -->
+    <symbol id="icon-settings-progress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+    </symbol>
+    <symbol id="icon-settings-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+    </symbol>
+    <symbol id="icon-settings-about" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </symbol>
+    <symbol id="icon-settings-preferences" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </symbol>
+
+    <!-- Additional Settings Icon: Immersive Mode -->
+    <symbol id="icon-settings-immersive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 9 3 3 9 3"></polyline>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="21 15 21 21 15 21"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+    </symbol>
+
+    <!-- Design Menu Icons -->
+    <symbol id="icon-design-containers" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+        <rect x="11" y="3" width="6" height="6" rx="1"></rect>
+        <rect x="3" y="11" width="6" height="6" rx="1"></rect>
+        <rect x="11" y="11" width="6" height="6" rx="1"></rect>
+    </symbol>
+    <symbol id="icon-design-buttons" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Updated icon for Forms & Inputs: represents a document with form lines -->
+        <rect x="2" y="4" width="16" height="12" rx="2"></rect>
+        <line x1="6" y1="8" x2="14" y2="8"></line>
+        <line x1="6" y1="11" x2="14" y2="11"></line>
+        <line x1="6" y1="14" x2="14" y2="14"></line>
+    </symbol>
+    <symbol id="icon-design-navigation" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="6" x2="16" y2="6"></line>
+        <line x1="4" y1="12" x2="16" y2="12"></line>
+        <line x1="4" y1="18" x2="16" y2="18"></line>
+    </symbol>
+    <symbol id="icon-design-icons" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15 8.5 22 9.2 17 14 18.5 21 12 17.5 5.5 21 7 14 2 9.2 9 8.5 12 2"></polygon>
+    </symbol>
+    <symbol id="icon-design-toggles" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="16" height="6" rx="3"></rect>
+        <circle cx="7" cy="10" r="2.5"></circle>
+    </symbol>
+    <symbol id="icon-design-misc" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="5" cy="10" r="1.5"></circle>
+        <circle cx="10" cy="10" r="1.5"></circle>
+        <circle cx="15" cy="10" r="1.5"></circle>
+    </symbol>
+
+    <!-- Feature Icons -->
+    <symbol id="icon-feature1" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- A stylised star to represent an individual feature -->
+        <polygon points="10 2 12.5 8 19 8.5 13.5 12.5 15 18 10 15 5 18 6.5 12.5 1 8.5 7.5 8"></polygon>
+    </symbol>
+    <symbol id="icon-feature2" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- A toggle switch representing theming or preferences -->
+        <rect x="2" y="6" width="16" height="8" rx="4"></rect>
+        <circle cx="12" cy="10" r="3"></circle>
+    </symbol>
+
+    </svg>
+    <!-- END ICON SPRITE SHEET -->
+
+
+    <!-- App Shell: Header -->
+    <header id="main-header">
+        <!-- Wrap header contents in a container so navigation aligns with page layout -->
+        <div class="header-inner container">
+        <!-- Logo: update the text inside span to your project name -->
+        <a href="#home" class="header-logo"><div class="header-logo-icon"></div><span>AppName</span></a>
+        
+        <!-- Navigation (desktop) -->
+        <nav class="header-nav">
+            <!-- Initial active nav item: Home -->
+            <a href="#home" class="nav-item active"><span>Home</span></a>
+            <!-- Features dropdown -->
+            <div class="nav-item-wrapper">
+              <a href="#features" class="nav-item" tabindex="0"><span>Features</span></a>
+              <div class="nav-dropdown-menu">
+                <!-- Add an overview link so users can access the feature landing page directly -->
+                <a href="#features" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Overview icon (reuse feature1 icon) -->
+                    <svg aria-hidden="true"><use href="#icon-feature1"></use></svg>
+                  </div>
+                    <div class="dropdown-item-content">
+                      <span class="dropdown-item-title">Overview</span>
+                      <span class="dropdown-item-desc">All Features</span>
+                    </div>
+                </a>
+                <a href="#feature1" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Feature 1 icon -->
+                    <svg aria-hidden="true"><use href="#icon-feature1"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Feature 1</span>
+                    <span class="dropdown-item-desc">Interactive UIs</span>
+                  </div>
+                </a>
+                <a href="#feature2" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Feature 2 icon -->
+                    <svg aria-hidden="true"><use href="#icon-feature2"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Feature 2</span>
+                    <span class="dropdown-item-desc">Theming &amp; Preferences</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <!-- Immersive mode top-level nav item -->
+            <a href="#immersive" class="nav-item"><span>Immersive</span></a>
+            <!-- Design elements dropdown -->
+            <div class="nav-item-wrapper">
+              <a href="#design" class="nav-item" tabindex="0"><span>Design</span></a>
+              <div class="nav-dropdown-menu">
+                <a href="#design-containers" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Grid icon -->
+                    <svg aria-hidden="true"><use href="#icon-design-containers"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Containers</span>
+                    <span class="dropdown-item-desc">Cards &amp; Layout</span>
+                  </div>
+                </a>
+                <a href="#design-buttons" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Button/form icon -->
+                    <svg aria-hidden="true"><use href="#icon-design-buttons"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Buttons &amp; Forms</span>
+                    <span class="dropdown-item-desc">Inputs &amp; Actions</span>
+                  </div>
+                </a>
+                <a href="#design-navigation" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Navigation/menu icon -->
+                    <svg aria-hidden="true"><use href="#icon-design-navigation"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Navigation &amp; Menus</span>
+                    <span class="dropdown-item-desc">Navbars &amp; Dropdowns</span>
+                  </div>
+                </a>
+                <!-- New iconography page showing all available icons -->
+                <a href="#design-icons" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Icons & Symbols icon (star) -->
+                    <svg aria-hidden="true"><use href="#icon-design-icons"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Icons &amp; Symbols</span>
+                    <span class="dropdown-item-desc">App Iconography</span>
+                  </div>
+                </a>
+                <a href="#design-toggles" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Toggle switch icon -->
+                    <svg aria-hidden="true"><use href="#icon-design-toggles"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Toggles &amp; Switches</span>
+                    <span class="dropdown-item-desc">State Controls</span>
+                  </div>
+                </a>
+                <a href="#design-misc" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Misc icon -->
+                    <svg aria-hidden="true"><use href="#icon-design-misc"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Misc Components</span>
+                    <span class="dropdown-item-desc">Loaders &amp; Toasts</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <!-- Settings dropdown (moved to the end of nav). This matches
+                 the reference design, with icons for progress, data, about
+                 and preferences. -->
+            <div class="nav-item-wrapper">
+              <a href="#settings" class="nav-item" tabindex="0"><span>Settings</span></a>
+              <div class="nav-dropdown-menu">
+                <a href="#settings-progress" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Progress & Difficulty icon (vertical bars) -->
+                    <svg aria-hidden="true"><use href="#icon-settings-progress"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Progress &amp; Difficulty</span>
+                    <span class="dropdown-item-desc">View your level and stats.</span>
+                  </div>
+                </a>
+                <a href="#settings-data" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Data Management icon (upload/download arrows) -->
+                    <svg aria-hidden="true"><use href="#icon-settings-data"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Data Management</span>
+                    <span class="dropdown-item-desc">Import/Export your data.</span>
+                  </div>
+                </a>
+                <a href="#settings-about" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- About icon (info circle) -->
+                    <svg aria-hidden="true"><use href="#icon-settings-about"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">About</span>
+                    <span class="dropdown-item-desc">Credits and information.</span>
+                  </div>
+                </a>
+                <a href="#settings-preferences" class="dropdown-item">
+                  <div class="dropdown-item-icon">
+                    <!-- Preferences gear icon -->
+                    <svg aria-hidden="true"><use href="#icon-settings-preferences"></use></svg>
+                  </div>
+                  <div class="dropdown-item-content">
+                    <span class="dropdown-item-title">Preferences</span>
+                    <span class="dropdown-item-desc">Theme &amp; Handedness</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+        </nav>
+
+        <!-- Header actions: theme toggle, auth buttons -->
+        <div class="header-actions" id="header-actions"> 
+            <button class="btn btn-secondary btn-icon" id="theme-toggle-btn" aria-label="Toggle theme">
+                <!-- Sun/Moon icons will be swapped via JS depending on theme -->
+                <svg class="theme-icon-sun" width="20" height="20" style="display: none;" aria-hidden="true"><use href="#icon-sun"></use></svg>
+                <svg class="theme-icon-moon" width="20" height="20" style="display: none;" aria-hidden="true"><use href="#icon-moon"></use></svg>
+            </button>
+            <button class="btn btn-secondary btn-auth">Log In</button>
+            <button class="btn btn-primary btn-auth">Sign Up</button>
+        </div>
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle-btn" aria-label="Open menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        </div>
+    </header>
+
+    <!-- Mobile Flyout Menu -->
+    <div id="mobile-nav-overlay"></div>
+    <nav id="mobile-nav-menu">
+        <div class="mobile-nav-header"><a href="#home" class="header-logo"><span>AppName</span></a><button class="mobile-menu-close" id="mobile-menu-close-btn" aria-label="Close menu">
+            <svg width="28" height="28" aria-hidden="true"><use href="#icon-menu-close"></use></svg>
+        </div>
+        <div class="mobile-nav-content">
+            <a href="#home" class="mobile-nav-link">Home</a>
+            <div class="mobile-nav-accordion" data-accordion="features">
+                <div class="mobile-nav-link accordion-header">
+                    <span>Features</span>
+                    <svg width="20" height="20" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                </div>
+                <div class="accordion-content">
+                    <!-- Overview link for features landing page -->
+                    <a href="#features" class="mobile-nav-link">Overview</a>
+                    <a href="#feature1" class="mobile-nav-link">Feature 1</a>
+                    <a href="#feature2" class="mobile-nav-link">Feature 2</a>
+                </div>
+            </div>
+            <!-- Immersive Mode top level link -->
+            <a href="#immersive" class="mobile-nav-link">Immersive</a>
+            <!-- Design elements accordion in mobile nav -->
+            <div class="mobile-nav-accordion" data-accordion="design">
+                <div class="mobile-nav-link accordion-header">
+                    <span>Design</span>
+                    <svg width="20" height="20" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                </div>
+                <div class="accordion-content">
+                    <a href="#design" class="mobile-nav-link">Overview</a>
+                    <a href="#design-containers" class="mobile-nav-link">Containers</a>
+                    <a href="#design-buttons" class="mobile-nav-link">Buttons &amp; Forms</a>
+                    <a href="#design-navigation" class="mobile-nav-link">Navigation &amp; Menus</a>
+                    <a href="#design-toggles" class="mobile-nav-link">Toggles &amp; Switches</a>
+                    <a href="#design-icons" class="mobile-nav-link">Icons &amp; Symbols</a>
+                    <a href="#design-misc" class="mobile-nav-link">Misc Components</a>
+                </div>
+            </div>
+            <div class="mobile-nav-accordion" data-accordion="settings">
+                <div class="mobile-nav-link accordion-header">
+                    <span>Settings</span>
+                    <svg width="20" height="20" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                </div>
+                <div class="accordion-content">
+                    <a href="#settings" class="mobile-nav-link">Overview</a>
+                    <a href="#settings-progress" class="mobile-nav-link">Progress &amp; Difficulty</a>
+                    <a href="#settings-data" class="mobile-nav-link">Data Management</a>
+                    <a href="#settings-about" class="mobile-nav-link">About</a>
+                    <a href="#settings-preferences" class="mobile-nav-link">Preferences</a>
+                    <a href="#settings-immersive" class="mobile-nav-link">Immersive Mode</a>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-nav-footer" id="mobile-nav-footer">
+            <!-- Consolidate all footer controls into a flexible row. Items wrap to two rows on small screens. -->
+            <!-- Use a four‑column grid for bottom controls on mobile. Each item occupies one cell. -->
+            <div class="mobile-footer-grid">
+                <!-- First row: labels for the toggles, followed by two empty placeholders to align with the auth buttons -->
+                <div class="grid-item label-item">Theme</div>
+                <div class="grid-item label-item">Handed</div>
+                <div class="grid-item label-item"></div>
+                <div class="grid-item label-item"></div>
+
+                <!-- Second row: actual controls for theme and handedness plus auth buttons -->
+                <div class="grid-item theme-control">
+                    <div id="mobile-theme-toggle" class="dual-toggle-mini">
+                        <div class="option light-option">
+                            <svg aria-hidden="true"><use href="#icon-sun"></use></svg>
+                        </div>
+                        <div class="option dark-option">
+                            <svg aria-hidden="true"><use href="#icon-moon"></use></svg>
+                        </div>
+                    </div>
+                </div>
+                <!-- Handedness control: use a mini dual-toggle with L/R labels inside -->
+                <div class="grid-item handed-control">
+                    <div id="mobile-handed-toggle" class="dual-toggle-mini">
+                        <div class="option left-option">L</div>
+                        <div class="option right-option">R</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-auth grid-item sign-up">Sign Up</button>
+                <button class="btn btn-secondary btn-auth grid-item log-in">Log In</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Project Canvas (Your pages will load here) -->
+    <main id="project-canvas"></main>
+
+    <!-- Toast Notification Host -->
+    <div id="toast-host"></div>
+
+    <!-- Application Script -->
+  <script src="script.js"></script>
+</body>
+</html>

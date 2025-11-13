@@ -1,0 +1,906 @@
+/* * ====================================================================
+ * 1. ROOT VARIABLES & THEMING (PROJECT UNIFY)
+ * ==================================================================== */
+:root {
+    /* Fonts */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", "Roboto Mono", "Fira Code", Menlo, Monaco, "Courier New", monospace;
+    /* Spacing */
+    --space-xxs: 0.25rem; --space-xs: 0.5rem; --space-sm: 0.75rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem;
+    /* Effects */
+    --radius-sm: 0.375rem; --radius-md: 0.75rem; --radius-lg: 1rem; --radius-full: 9999px;
+    --blur-sm: 4px; --blur-md: 12px; --blur-lg: 24px;
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1); --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* Z-Index */
+    --z-header: 100; --z-dropdown: 110; --z-overlay: 900; --z-mobile-menu: 1000; --z-toast: 1100;
+
+    /* Container width variable. Controls the maximum width of the app
+       layout and header. Default aligns with modern wide screens. */
+    --max-container-width: 1400px;
+}
+
+/* Dark Theme (Default) */
+[data-theme="dark"] {
+    --color-bg: #0A0A0F; --color-bg-subtle: #121218; --color-surface: #1A1A22; --color-surface-elevated: #222230; --color-surface-hover: #2A2A38;
+    --color-border: #333344; --color-border-subtle: #25252F;
+    --color-text-primary: #FFFFFF; --color-text-secondary: #A0AEC0; --color-text-muted: #6B7280;
+    --color-accent: #00C2D8; --color-accent-hover: #1DD4E8;
+    --color-success: #10b981; --color-error: #ef4444; --color-warning: #f59e0b;
+    --color-shadow: rgba(0, 0, 0, 0.5); --color-shadow-light: rgba(0, 0, 0, 0.3);
+    --scrollbar-track: #121218; --scrollbar-thumb: #333344; --scrollbar-thumb-hover: #4a4a5a;
+    --subtext-bg: rgba(34, 34, 48, 0.9);
+}
+
+/* Light Theme */
+[data-theme="light"] {
+    --color-bg: #F7F7F7; --color-bg-subtle: #FFFFFF; --color-surface: #FFFFFF; --color-surface-elevated: #FFFFFF; --color-surface-hover: #EAEAEA;
+    --color-border: #E0E0E0; --color-border-subtle: #F0F0F0;
+    --color-text-primary: #121218; --color-text-secondary: #4A4A4A; --color-text-muted: #7B7B7B;
+    --color-accent: #008290; --color-accent-hover: #005F6A;
+    --color-success: #059669; --color-error: #dc2626; --color-warning: #d97706;
+    --color-shadow: rgba(0, 0, 0, 0.1); --color-shadow-light: rgba(0, 0, 0, 0.05);
+    --scrollbar-track: #F0F0F0; --scrollbar-thumb: #cccccc; --scrollbar-thumb-hover: #b3b3b3;
+    --subtext-bg: rgba(240, 240, 240, 0.9);
+}
+
+/* * ====================================================================
+ * 2. GLOBAL & APP SHELL STYLES
+ * ==================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text-primary); line-height: 1.6; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; display: flex; flex-direction: column; }
+#project-canvas { flex-grow: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* * ====================================================================
+ * 3. BUTTON STYLES (PROJECT UNIFY)
+ * ==================================================================== */
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-xs) var(--space-md); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer; transition: all var(--transition-fast); text-decoration: none; line-height: 1.4; height: 38px; will-change: transform, box-shadow; }
+.btn:active { transform: translateY(0px); box-shadow: none; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--color-accent); color: var(--color-bg); border-color: var(--color-accent); box-shadow: 0 2px 4px var(--color-shadow-light); }
+.btn-primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); box-shadow: 0 4px 8px var(--color-shadow-light); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text-secondary); border-color: var(--color-border); }
+ [data-theme="dark"] .btn-secondary { background: var(--color-surface-elevated); }
+.btn-secondary:hover { background: var(--color-surface-hover); color: var(--color-text-primary); border-color: var(--color-border); }
+.btn-icon { padding: 0; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+/*
+ * Link buttons should look and feel like interactive controls rather than plain
+ * anchor text.  To improve their visibility and "button‑ness", we give
+ * them an accent coloured outline and text by default, and on hover
+ * invert the colours to the accent background with contrasting text.
+ * They inherit the core button sizing and spacing from the `.btn` class
+ * so they remain consistent across light and dark themes.
+ */
+.btn-link {
+    background: transparent;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 600;
+    /* Use the base button height and padding from .btn via inheritance */
+    box-shadow: none;
+    transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    text-decoration: none;
+}
+.btn-link:hover {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border-color: var(--color-accent-hover);
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+.btn-link:active {
+    transform: translateY(0px);
+}
+
+/*
+ * Danger buttons communicate destructive actions such as deletions.  They
+ * use the error colour palette with the same spacing and elevation
+ * treatment as primary buttons.  Hover states slightly elevate the
+ * button to reinforce interactivity.
+ */
+.btn-danger {
+    background: var(--color-error);
+    color: var(--color-bg);
+    border-color: var(--color-error);
+    box-shadow: 0 2px 4px var(--color-shadow-light);
+}
+.btn-danger:hover {
+    background: var(--color-error);
+    color: var(--color-bg);
+    border-color: var(--color-error);
+    box-shadow: 0 4px 8px var(--color-shadow-light);
+}
+
+/* * ====================================================================
+ * 4. MAIN HEADER & DESKTOP NAVIGATION (PROJECT UNIFY)
+ * ==================================================================== */
+#main-header { 
+    flex-shrink: 0;
+    /* The header itself no longer controls layout of its children. A
+       dedicated .header-inner container now handles flex layout. */
+    padding: 0;
+    width: 100%;
+    height: 65px;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: rgba(var(--color-bg-rgb, 10, 10, 15), 0.75);
+    backdrop-filter: blur(var(--blur-md));
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+[data-theme="dark"] #main-header { --color-bg-rgb: 10, 10, 15; }
+[data-theme="light"] #main-header { --color-bg-rgb: 247, 247, 247; }
+#main-header.immersive-mode { display: none; }
+body.hand-left #main-header { flex-direction: row; }
+body.hand-left .mobile-menu-toggle {
+  order: 1;
+  margin-left: 0;
+  margin-right: var(--space-sm);
+}
+body.hand-left .header-actions {
+  order: 2;
+  margin-left: 0;
+  margin-right: var(--space-sm);
+}
+body.hand-left .header-nav {
+  order: 3;
+  margin-left: auto;
+  margin-right: auto;
+}
+body.hand-left .header-logo {
+  order: 4;
+  margin-left: var(--space-sm);
+  margin-right: 0;
+}
+body.hand-left #mobile-nav-menu {
+  right: auto;
+  left: 0;
+  transform: translateX(-100%);
+}
+body.hand-left #mobile-nav-menu.active {
+  transform: translateX(0);
+}
+.header-logo { flex-shrink: 0; font-size: 1.25rem; font-weight: 800; color: var(--color-text-primary); text-decoration: none; display: flex; align-items: center; gap: var(--space-xs); }
+.header-logo-icon { width: 24px; height: 24px; background: var(--color-accent); border-radius: var(--radius-sm); }
+.header-nav { display: none; }
+.header-actions { display: none; flex-shrink: 0; align-items: center; gap: var(--space-sm); }
+.header-actions.auth-hidden .btn-auth { display: none; }
+
+@media (min-width: 769px) {
+    .header-nav { 
+        display: flex; align-items: center; gap: var(--space-sm); 
+        height: 100%; margin: 0 auto; 
+    }
+    .header-actions { display: flex; }
+    .nav-item-wrapper { position: relative; height: 100%; display: flex; align-items: center; }
+    .nav-item {
+        position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: var(--space-sm) var(--space-sm);
+        padding-bottom: 18px;
+        height: 100%; 
+        font-size: 0.9375rem; font-weight: 600; color: var(--color-text-secondary); background: none; border: none; border-radius: var(--radius-sm);
+        cursor: pointer; transition: all var(--transition-fast); text-decoration: none; line-height: 1.3; will-change: transform, background-color, color;
+    }
+    .nav-item > span:first-child { display: block; white-space: nowrap; }
+    /*
+     * Match the interactive feel of this template's navigation. When
+     * hovering an inactive nav item, gently raise it and add a soft
+     * shadow. Use the elevated surface colour for the background and
+     * primary text colour for readability.
+     */
+    /* Desktop nav hover and active states closely follow the reference
+       design. Hovering a nav item gently lifts it and applies a neutral
+       hover surface. We intentionally avoid scaling or heavy shadows
+       to maintain consistent spacing. */
+    .nav-item:hover,
+    .nav-item-wrapper:hover .nav-item {
+        color: var(--color-text-primary);
+        background: var(--color-surface-hover);
+        transform: translateY(-2px);
+    }
+    /* Pressed state simply returns the nav item to its original position. */
+    .nav-item:active {
+        transform: translateY(0);
+    }
+    /* Active top‑level nav items use the accent colour for the
+       background with inverted text. They lift slightly on hover
+       without scaling. */
+    .nav-item.active {
+        background: var(--color-accent);
+        color: var(--color-bg);
+    }
+    .nav-item.active:hover {
+        background: var(--color-accent);
+        color: var(--color-bg);
+        transform: translateY(-2px);
+    }
+    .nav-item-subtext {
+         position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+         font-size: 0.65rem; font-weight: 500; color: var(--color-text-muted); line-height: 1; pointer-events: none;
+         background: var(--subtext-bg); padding: 1px var(--space-xxs); border-radius: var(--radius-sm);
+         white-space: nowrap; z-index: 1;
+    }
+    .nav-dropdown-menu {
+        position: absolute; top: 100%; left: 50%; margin-top: -6px;
+        min-width: 240px; background: var(--color-surface-elevated); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+        padding: var(--space-xs); padding-top: calc(var(--space-sm) + 6px); z-index: var(--z-dropdown); box-shadow: 0 8px 32px var(--color-shadow);
+        opacity: 0; transform: translateX(-50%) translateY(-5px) scale(0.98); visibility: hidden; transition: opacity var(--transition-fast), visibility var(--transition-fast), transform var(--transition-fast);
+        transform-origin: top center; pointer-events: none;
+    }
+    .nav-item-wrapper:hover .nav-dropdown-menu { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); visibility: visible; pointer-events: auto; }
+    .dropdown-item { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); text-decoration: none; }
+    .dropdown-item:hover { background: var(--color-surface-hover); }
+    .dropdown-item-icon {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        color: var(--color-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+    }
+    .dropdown-item-icon svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+    }
+    .dropdown-item-content { display: flex; flex-direction: column; }
+    .dropdown-item-title { font-size: 0.9375rem; font-weight: 600; color: var(--color-text-primary); }
+    .dropdown-item-desc { font-size: 0.8125rem; color: var(--color-text-secondary); line-height: 1.3; }
+}
+
+/* =========================================================================
+ * NAVIGATION ACTIVE & SELECTED STYLES
+ *
+ * Highlight active and selected navigation items using the accent colour.
+ * This section defines how top level nav items and dropdown entries
+ * behave when active or hovered. Borrowed from a reference design for
+ * consistency across projects.
+ * ========================================================================= */
+/* Highlight the active top-level nav item with the accent colour and invert text */
+.header-nav .nav-item.active {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+/* When hovering an active nav item, maintain the accent colour and only
+   slightly lift it. Avoid scaling or heavy shadows for fidelity with
+   the reference navigation. */
+.header-nav .nav-item.active:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  transform: translateY(-2px);
+}
+/* Inactive nav items hover on a subtle hover surface using the primary
+   text colour. Remove scaling and shadows to mirror the original spec. */
+.header-nav .nav-item:not(.active):hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+  transform: translateY(-2px);
+}
+/* When a nav item is active, its dropdown keeps a neutral background with an accent border */
+.nav-item.active + .nav-dropdown-menu,
+.nav-item.active ~ .nav-dropdown-menu {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-accent);
+  pointer-events: auto;
+}
+/* Unified styling for active and selected dropdown items. They display a vertical accent bar and accent-coloured text. */
+.nav-dropdown-menu .dropdown-item.active,
+.nav-dropdown-menu .dropdown-item.selected {
+  position: relative;
+  background: none;
+  color: var(--color-accent);
+}
+.nav-dropdown-menu .dropdown-item.active::before,
+.nav-dropdown-menu .dropdown-item.selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--color-accent);
+}
+.nav-dropdown-menu .dropdown-item.active:hover,
+.nav-dropdown-menu .dropdown-item.selected:hover {
+  background: var(--color-surface-hover);
+}
+.nav-dropdown-menu .dropdown-item.active .dropdown-item-title,
+.nav-dropdown-menu .dropdown-item.selected .dropdown-item-title,
+.nav-dropdown-menu .dropdown-item.active .dropdown-item-desc,
+.nav-dropdown-menu .dropdown-item.selected .dropdown-item-desc {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* =====================================================================
+ * HEADER LAYOUT WRAPPER
+ *
+ * The .header-inner element wraps all header content and applies the
+ * container width to the navigation. It uses flexbox to align the
+ * logo, navigation and action areas horizontally and respects the
+ * spacing defined in the original header. When switching to a
+ * left‑handed layout, the flex direction remains row and ordering is
+ * handled via individual order utilities defined below. Without this
+ * wrapper the header would collapse to a column when the main header
+ * itself lost its flex properties.
+ */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  width: 100%;
+  gap: var(--space-lg);
+}
+body.hand-left .header-inner {
+  flex-direction: row;
+}
+
+/* =====================================================================
+ * SEGMENT CONTROL STYLES
+ *
+ * A segmented control used on the preferences page to select between
+ * different layout widths. Each segment is a button with a neutral
+ * background and accent coloured active state. The container uses a
+ * border to visually group the options and overflow is hidden so the
+ * rounded corners remain crisp. When hovering an inactive option the
+ * surface hover colour is applied.
+ */
+.segment-control {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.segment-control .segment-option {
+  flex: 1 1 auto;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  user-select: none;
+}
+.segment-control .segment-option:not(:last-child) {
+  border-right: 1px solid var(--color-border);
+}
+.segment-control .segment-option.active {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.segment-control .segment-option:hover:not(.active) {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/*
+ * Base dropdown styling for inactive nav items. When a nav item is
+ * not active, its dropdown should maintain a neutral border and
+ * surface colour instead of inheriting the accent. Without these
+ * overrides the spacing and colours deviate from the original
+ * design guidelines.
+ */
+.header-nav .nav-item:not(.active) + .nav-dropdown-menu,
+.header-nav .nav-item:not(.active) ~ .nav-dropdown-menu {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border);
+}
+.header-nav .nav-item:not(.active) + .nav-dropdown-menu .dropdown-item-title,
+.header-nav .nav-item:not(.active) ~ .nav-dropdown-menu .dropdown-item-title {
+  color: var(--color-text-primary);
+}
+.header-nav .nav-item:not(.active) + .nav-dropdown-menu .dropdown-item:hover,
+.header-nav .nav-item:not(.active) ~ .nav-dropdown-menu .dropdown-item:hover {
+  background: var(--color-surface-hover);
+}
+
+/* * ====================================================================
+ * 5. MOBILE NAVIGATION
+ * ==================================================================== */
+.mobile-menu-toggle { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: none; border: none; color: var(--color-text-primary); cursor: pointer; z-index: calc(var(--z-mobile-menu) + 1); }
+.mobile-menu-toggle svg { width: 24px; height: 24px; }
+@media (min-width: 769px) { .mobile-menu-toggle { display: none; } }
+#mobile-nav-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(var(--blur-sm)); z-index: var(--z-overlay); opacity: 0; visibility: hidden; transition: all var(--transition-base); }
+#mobile-nav-overlay.active { opacity: 1; visibility: visible; }
+#mobile-nav-menu { position: fixed; top: 0; right: 0; width: min(85vw, 320px); height: 100%; z-index: var(--z-mobile-menu); background: rgba(var(--color-bg-rgb-elevated, 34, 34, 48), 0.85); backdrop-filter: blur(var(--blur-lg)); border-left: 1px solid var(--color-border); transform: translateX(100%); transition: transform var(--transition-base); display: flex; flex-direction: column; }
+#mobile-nav-menu.active { transform: translateX(0); }
+[data-theme="dark"] #mobile-nav-menu { --color-bg-rgb-elevated: 34, 34, 48; }
+[data-theme="light"] #mobile-nav-menu { --color-bg-rgb-elevated: 255, 255, 255; }
+.mobile-nav-header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) var(--space-lg); height: 65px; flex-shrink: 0; }
+.mobile-menu-close { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: none; border: none; color: var(--color-text-primary); cursor: pointer; }
+.mobile-menu-close svg { width: 28px; height: 28px; }
+.mobile-nav-content { flex-grow: 1; overflow-y: auto; padding: var(--space-sm) var(--space-md); }
+.mobile-nav-link { display: block; padding: var(--space-sm); font-size: 1.125rem; font-weight: 600; color: var(--color-text-secondary); text-decoration: none; border-radius: var(--radius-sm); transition: background var(--transition-fast), transform var(--transition-fast), color var(--transition-fast); will-change: transform; }
+.mobile-nav-link:hover { background: var(--color-surface-hover); color: var(--color-text-primary); }
+.mobile-nav-link:active { transform: scale(0.98); }
+.mobile-nav-link.active { color: var(--color-text-primary); }
+.mobile-nav-accordion .accordion-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.mobile-nav-accordion .accordion-header svg { width: 20px; height: 20px; transition: transform var(--transition-fast); }
+.mobile-nav-accordion.open .accordion-header svg { transform: rotate(90deg); }
+.mobile-nav-accordion .accordion-content { max-height: 0; overflow: hidden; transition: max-height var(--transition-base); padding-left: var(--space-lg); }
+.mobile-nav-accordion.open .accordion-content { max-height: 500px; }
+.mobile-nav-accordion .accordion-content .mobile-nav-link { font-size: 1rem; font-weight: 500; padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+.mobile-nav-footer { flex-shrink: 0; padding: var(--space-lg); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-sm); }
+.mobile-nav-footer.auth-hidden .btn-auth { display: none; }
+
+/* * ====================================================================
+ * 6. SCROLLBAR STYLES
+ * ==================================================================== */
+#project-canvas::-webkit-scrollbar, .mobile-nav-content::-webkit-scrollbar { width: 8px; }
+#project-canvas::-webkit-scrollbar-track, .mobile-nav-content::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+#project-canvas::-webkit-scrollbar-thumb, .mobile-nav-content::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb); border-radius: 4px; border: 2px solid var(--scrollbar-track); }
+#project-canvas::-webkit-scrollbar-thumb:hover, .mobile-nav-content::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
+#project-canvas, .mobile-nav-content { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+
+/* * ====================================================================
+ * 7. LOADING & TOAST STYLES
+ * ==================================================================== */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-lg); text-align: center; padding: var(--space-md); min-height: 200px; }
+.loading-spinner { width: 60px; height: 60px; border: 4px solid var(--color-surface-elevated); border-top-color: var(--color-accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--color-text-secondary); font-size: 1.125rem; }
+#toast-host { position: fixed; bottom: var(--space-lg); right: var(--space-lg); z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-sm); }
+.toast { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); box-shadow: 0 4px 8px var(--color-shadow); font-weight: 600; }
+.toast.info { background: var(--color-accent); color: var(--color-bg); }
+.toast.success { background: var(--color-success); color: var(--color-bg); }
+.toast.error { background: var(--color-error); color: var(--color-bg); }
+.toast.warning { background: var(--color-warning); color: var(--color-bg); }
+
+/* * ====================================================================
+ * 8. PREFERENCE TOGGLE STYLES
+ * ==================================================================== */
+/* Toggle switch used on the preferences page. Always uses the accent colour for the track.
+   The knob uses the page background colour for contrast in both themes. */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+    background: var(--color-accent) !important;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+.toggle-switch::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: var(--color-bg);
+    border-radius: 50%;
+    transition: transform var(--transition-fast), background var(--transition-fast);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    border: 2px solid var(--color-border);
+}
+.toggle-switch.on {
+    background: var(--color-accent) !important;
+}
+.toggle-switch.on::before {
+    transform: translateX(24px);
+}
+.toggle-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+.toggle-label {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    user-select: none;
+    min-width: 2.5rem;
+    text-align: center;
+}
+/* Standard toggle used for the design samples page. Unlike the primary
+   toggle-switch, this control changes its track colour between off/on
+   states and uses a sliding knob. */
+.toggle-switch-standard {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--color-border-subtle);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+.toggle-switch-standard::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: transform var(--transition-fast), background var(--transition-fast);
+    border: 2px solid var(--color-border);
+}
+.toggle-switch-standard.on {
+    background: var(--color-accent);
+}
+.toggle-switch-standard.on::before {
+    transform: translateX(24px);
+}
+[data-theme='light'] .toggle-switch,
+[data-theme='dark'] .toggle-switch {
+    background: var(--color-accent) !important;
+}
+
+/* Preferences Page Layout */
+.preferences-container { max-width: 800px; margin: 0 auto; }
+.pref-card { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: 0 2px 6px var(--color-shadow-light); overflow: hidden; }
+.pref-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-border-subtle); }
+.pref-row:last-child { border-bottom: none; }
+.pref-info { max-width: 60%; }
+.pref-title { font-size: 1.125rem; font-weight: 600; color: var(--color-text-primary); margin-bottom: var(--space-xs); }
+.pref-desc { font-size: 0.875rem; color: var(--color-text-secondary); }
+.pref-control { display: flex; align-items: center; }
+.pref-control .toggle-wrapper { gap: var(--space-xs); }
+
+/* General content container. Use this to wrap page content so it
+   aligns with other panels and cards. The container constrains the
+   max width and adds horizontal padding, ensuring your text and
+   components never butt up against the screen edges. */
+.container {
+    max-width: var(--max-container-width);
+    margin: 0 auto;
+    padding-left: var(--space-lg);
+    padding-right: var(--space-lg);
+}
+
+/* -----------------------------------------------------------------
+   Responsive adjustments for preference cards on small screens.
+
+   On narrow viewports the horizontal layout of .pref-row causes
+   buttons to wrap awkwardly beside the description. The rules
+   below stack the content vertically and expand the button to
+   full width. This ensures call‑to‑action buttons sit neatly
+   beneath their associated text on phones. */
+@media (max-width: 640px) {
+    .pref-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+    .pref-info {
+        max-width: 100%;
+        margin-bottom: var(--space-sm);
+    }
+    .pref-control {
+        width: 100%;
+    }
+    .pref-control .btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* -----------------------------------------------------------------
+   Mobile navigation footer toggle layout.
+
+   The default segmented buttons for theme and handedness have been
+   replaced with two toggle switches. This row lays out the
+   controls side by side and ensures they wrap gracefully when
+   necessary. Each group contains a label and a toggle wrapper.
+*/
+/* Mobile navigation footer: arrange theme/handed toggles and auth buttons in a responsive row.
+   Items wrap to the next line when space is limited. Each item grows equally to fill available space. */
+.mobile-nav-footer .mobile-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+}
+/* Each item in the footer row takes up half of the available width minus the gap.
+   This ensures two items per row on small screens and allows the controls and
+   buttons to line up neatly. */
+.mobile-nav-footer .mobile-footer-row .mobile-footer-item {
+    flex: 1 1 calc(50% - var(--space-xs));
+}
+/* The auth buttons occupy less space than toggles. Restrict their maximum width
+   so they don't crowd the toggles on small screens. */
+.mobile-nav-footer .mobile-footer-row .btn {
+    flex: 1 1 calc(45% - var(--space-xs));
+    max-width: 140px;
+}
+
+/* Four column grid layout for mobile footer controls. Each cell gets one quarter of the row.
+   Items are centred and compact. */
+.mobile-nav-footer .mobile-footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    /* Break the footer into two rows: one for labels and one for controls */
+    grid-template-rows: auto auto;
+    gap: var(--space-xs);
+    row-gap: var(--space-xxs);
+    margin-top: var(--space-sm);
+    /* Allow items to self‑align per cell; don’t force vertical centering globally */
+    align-items: stretch;
+}
+.mobile-nav-footer .mobile-footer-grid .grid-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxs);
+}
+.mobile-nav-footer .mobile-footer-grid .grid-item .toggle-label {
+    /* Match label size to smaller controls for consistent compact design */
+    font-size: 0.6rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+    text-align: center;
+}
+.mobile-nav-footer .mobile-footer-grid .grid-item .toggle-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+}
+
+/* Label cells in the two‑row mobile footer grid. These occupy the first row
+   and simply display text like “Theme” and “Handed”. They are aligned
+   to the bottom so the text sits closer to the controls below. */
+.mobile-nav-footer .mobile-footer-grid .label-item {
+    display: flex;
+    flex-direction: column;
+    /* Center the label text horizontally within its grid cell so it aligns
+       precisely with the control below.  Using flex-direction column
+       allows the label to expand the full width of the cell, and
+       align-items:center ensures the text sits centrally.  We keep
+       align-items:center and remove any implicit spacing to avoid
+       off‑centre rendering on narrow screens. */
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 0.6rem;
+    color: var(--color-text-secondary);
+    /* remove extra gap that grid-item sets by default */
+    gap: 0;
+    /* ensure the text uses the entire width of the cell */
+    width: 100%;
+    text-align: center;
+}
+.mobile-nav-footer .mobile-footer-grid .btn {
+    /*
+     * Minimise the type size and padding for footer buttons to prevent
+     * longer labels such as “Sign Up” from wrapping onto two lines on
+     * small screens. A font size of 0.6 rem with narrow horizontal
+     * padding ensures the text fits comfortably within one column.
+     */
+    width: 100%;
+    font-size: 0.62rem;
+    height: 32px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-xxs);
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Removed global `.btn-auth` style.  Auth buttons will inherit
+   standard button styles unless specifically wrapped in a
+   demo-mobile or mobile nav context. */
+
+/*
+ * Demo mobile control wrapper: replicate the mobile footer sizing for
+ * toggles and auth buttons without affecting the rest of the site.
+ * Place mini toggles and buttons inside a container with this class
+ * to achieve the same compact appearance used in the mobile navigation.
+ */
+.demo-mobile-controls .dual-toggle-mini {
+    width: 100%;
+}
+.demo-mobile-controls .btn-auth {
+    font-size: 0.62rem;
+    height: 32px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-xxs);
+    white-space: nowrap;
+}
+
+/* Custom dual toggles used in the mobile navigation footer. Each toggle has two equal
+   segments for binary choices (e.g. light/dark, left/right). The active segment is
+   highlighted with the accent colour while the inactive segment uses a neutral colour. */
+.mobile-nav-footer .dual-toggle {
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    height: 32px;
+}
+.mobile-nav-footer .dual-toggle .option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxs);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.mobile-nav-footer .dual-toggle .option.active {
+    background: var(--color-accent);
+    color: var(--color-bg);
+}
+.mobile-nav-footer .dual-toggle .option:not(.active) {
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+.mobile-nav-footer .dual-toggle .option svg {
+    width: 16px;
+    height: 16px;
+}
+/* Mini dual-toggle for mobile footer. Similar to the standard dual toggle but with a more compact footprint and built‑in icons/labels.
+   This control is based off of the simple toggle style (accent coloured track) rather than the standard knob slider. */
+.mobile-nav-footer .dual-toggle-mini {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    width: 100%;
+    height: 32px;
+}
+.mobile-nav-footer .dual-toggle-mini .option {
+    flex: 1;
+    /*
+     * Use flexbox to center the contents of each toggle half both horizontally
+     * and vertically.  Without these properties the letters and icons tend
+     * to align along the baseline of the line height inherited from the body
+     * which can cause the "L" and "R" characters to sit lower than the
+     * sun/moon icons.  Setting align‑items and justify‑content ensures
+     * perfect centring, and forcing line-height to 1 removes any extra
+     * baseline space that could push the content off centre.
+     */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxs);
+    /* Keep the toggle labels “L” and “R” the same size as the mobile auth buttons */
+    font-size: 0.62rem;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.mobile-nav-footer .dual-toggle-mini .option.active {
+    background: var(--color-accent);
+    color: var(--color-bg);
+}
+.mobile-nav-footer .dual-toggle-mini .option:not(.active) {
+    background: var(--color-border-subtle);
+    color: var(--color-text-secondary);
+}
+.mobile-nav-footer .dual-toggle-mini .option svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    /*
+     * Remove any default inline-block spacing by making the SVG a block
+     * element and align it centrally within the flex container.  Without
+     * this the SVG may align to the baseline of the text which causes
+     * slight vertical misalignment relative to letters in the handed
+     * toggle.  Setting display: block eliminates the baseline and
+     * vertical-align ensures the icon is centred.
+     */
+    display: block;
+    vertical-align: middle;
+}
+
+/*
+ * Generic mini dual-toggle styles.  These selectors mirror the
+ * `.mobile-nav-footer .dual-toggle-mini` rules so that mini toggles
+ * can be used in other parts of the site (such as design demo pages)
+ * without needing the `.mobile-nav-footer` parent.  The layout,
+ * sizing and centring logic is identical to the mobile footer version.
+ */
+.dual-toggle-mini {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    /* Height only; width will be defined by the container.  This
+       avoids forcing all mini toggles to take up full width unless
+       specifically wrapped in a demo-mobile or mobile-nav context. */
+    height: 32px;
+}
+.dual-toggle-mini .option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxs);
+    font-size: 0.62rem;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.dual-toggle-mini .option.active {
+    background: var(--color-accent);
+    color: var(--color-bg);
+}
+.dual-toggle-mini .option:not(.active) {
+    background: var(--color-border-subtle);
+    color: var(--color-text-secondary);
+}
+.dual-toggle-mini .option svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    display: block;
+    vertical-align: middle;
+}
+/* Control label for mobile footer toggles (Theme, Handed). Replace the old .toggle-label inside this footer. */
+.mobile-nav-footer .control-label {
+    /* Reduce the label font size to harmonise with the smaller toggle and button text */
+    font-size: 0.6rem;
+    color: var(--color-text-secondary);
+    /* margin removed in favour of flex gap on grid item */
+    margin-bottom: 0;
+    text-align: center;
+}
+
+/*
+ * Position the labels above the mobile footer controls without affecting the
+ * vertical alignment of buttons and toggles. We absolutely position the
+ * labels inside their grid cell and provide padding on the parent so
+ * there is space for the label. This way, the toggles and buttons all
+ * align along the same horizontal baseline while the descriptive text
+ * floats above them.
+ */
+.mobile-nav-footer .mobile-footer-grid .theme-control,
+.mobile-nav-footer .mobile-footer-grid .handed-control {
+    /* Reset any previous positioning and padding for the new two‑row layout */
+    position: static;
+    padding-top: 0;
+}
+.mobile-nav-footer .mobile-footer-grid .theme-control .control-label,
+.mobile-nav-footer .mobile-footer-grid .handed-control .control-label {
+    /* Labels are now provided in a separate row; any remaining labels in controls
+       should behave normally */
+    position: static;
+    top: unset;
+    left: unset;
+    transform: none;
+    width: auto;
+    text-align: inherit;
+}
+.mobile-nav-footer .mobile-footer-row .mobile-footer-item .toggle-label {
+    /* Align with compact sizing used in grid version */
+    font-size: 0.6rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+    display: block;
+    text-align: left;
+}
+.mobile-nav-footer .mobile-footer-row .mobile-footer-item .toggle-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+}
